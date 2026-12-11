@@ -41,9 +41,24 @@ Web (the site in the phone's browser)
   crashes twice, or after 4 different attempts on the same blocked step.
 - Write everything under `results/<persona>/`. Nothing else.
 
-## What to check (adapt to your app)
-1. First launch and onboarding until the main screen.
-2. The persona's goal (personas.json, `goal`).
+## About the app: ServLocal
+A US local-services marketplace (like TaskRabbit). English only, USD, phone numbers `+1`.
+Clients find a pro and book or post a job; workers (pros) take jobs. Clients pay the worker
+in cash: the app never takes job payments, so a card form for a job is a bug.
+It runs against a test server, so nothing you do is real. Play a CLIENT unless your goal says otherwise.
+- Sign-up asks for a phone number and an SMS code. The test server may fail to send the SMS
+  (error text mentions "region" or code 17006). That is a known blocker: report it once as a
+  blocker with the screenshot, then try every other path (email sign-up, Google button,
+  "Sign in", skipping steps, browsing without an account) and say what you could reach.
+- Use the e-mail pattern from your persona. Do not enter real personal data.
+- Dates and times show the worker's time zone (for example "1:00 PM CT"). Check that the day
+  of the week and the date match on every screen where a booking appears.
+- Money shows as `$`. "No visit fee" is valid text for a free visit.
+
+## What to check (ServLocal)
+1. First launch and onboarding until the main screen (or the sign-up blocker above).
+2. The persona's goal (personas.json, `goal`): finding a pro, opening a profile, starting a
+   booking or posting a job, chat, the bookings list, cancel.
 3. Layout on THIS device: cut text, buttons hidden by the keyboard, notch or home bar,
    large text sizes, dark mode contrast.
 4. Error and empty states: no network answer, empty lists, wrong input.
