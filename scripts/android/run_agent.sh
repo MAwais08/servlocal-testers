@@ -10,9 +10,11 @@ mkdir -p "results/$PERSONA"
 # Logs memory, load and emulator state every 3 s; when qemu is gone, adds the kernel OOM lines and crash dumps.
 (
   while :; do
-    printf '%s mem=%s load=%s qemu=%s adb=%s\n' "$(date +%T)" \
+    # guest = the phone itself: HUNG when adb shell does not answer in 5 s although qemu is up
+    printf '%s mem=%s load=%s qemu=%s adb=%s guest=[%s]\n' "$(date +%T)" \
       "$(free -m | awk 'NR==2{print $3"/"$2"MB used, "$7"MB avail"}')" "$(cut -d' ' -f1 /proc/loadavg)" \
-      "$(pgrep -f qemu-system >/dev/null && echo up || echo DOWN)" "$(adb devices | sed -n 2p | tr '\t' ' ')"
+      "$(pgrep -f qemu-system >/dev/null && echo up || echo DOWN)" "$(adb devices | sed -n 2p | tr '\t' ' ')" \
+      "$(timeout 5 adb shell 'cut -d" " -f1 /proc/loadavg; grep MemAvailable /proc/meminfo | tr -s " "' 2>&1 | tr '\r\n' '  ' || echo HUNG)"
     if ! pgrep -f qemu-system >/dev/null; then
       { echo "--- emulator gone: kernel messages ---"; sudo dmesg 2>/dev/null | grep -iE 'oom|killed process|segfault|out of memory' | tail -8
         echo "--- crash dumps ---"; ls -la /tmp/android-runner/ 2>/dev/null | head; } >> "results/$PERSONA/health.log" 2>&1
