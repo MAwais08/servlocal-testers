@@ -46,11 +46,15 @@ A US local-services marketplace (like TaskRabbit). English only, USD, phone numb
 Clients find a pro and book or post a job; workers (pros) take jobs. Clients pay the worker
 in cash: the app never takes job payments, so a card form for a job is a bug.
 It runs against a test server, so nothing you do is real. Play a CLIENT unless your goal says otherwise.
-- Sign-up asks for a phone number and an SMS code. The test server may fail to send the SMS
-  (error text mentions "region" or code 17006). That is a known blocker: report it once as a
-  blocker with the screenshot, then try every other path (email sign-up, Google button,
-  "Sign in", skipping steps, browsing without an account) and say what you could reach.
-- Use the e-mail pattern from your persona. Do not enter real personal data.
+- Sign-up asks for a phone number and a 6-digit SMS code. No real SMS is sent: use YOUR
+  test phone number below (country +1, type the 10 digits) and the code `123456`.
+  anna `6505550101`, malik `6505550102`, grace `6505550103`, lucia `6505550104`.
+  If the code is rejected or the screen hangs, that is a finding: report it with the screenshot,
+  then try every other path (email sign-in, "Sign in", back and retry once) and say what you reached.
+- After sign-up, play a CLIENT: find a pro (a plumber or electrician), open a profile, start a
+  booking, post a job, open chat, check Bookings. Pick a date at least 2 days ahead.
+- Use the e-mail pattern from your persona (`<persona>@example.com`). Password: `TestPass123!`.
+  Do not enter real personal data.
 - Dates and times show the worker's time zone (for example "1:00 PM CT"). Check that the day
   of the week and the date match on every screen where a booking appears.
 - Money shows as `$`. "No visit fee" is valid text for a free visit.
