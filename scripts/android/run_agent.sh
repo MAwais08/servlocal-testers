@@ -6,6 +6,21 @@
 set -uo pipefail
 adb wait-for-device
 mkdir -p "results/$PERSONA"
+# Health monitor (goes to results/, encrypted): why does the emulator sometimes vanish mid-run?
+# Logs memory, load and emulator state every 3 s; when qemu is gone, adds the kernel OOM lines and crash dumps.
+(
+  while :; do
+    printf '%s mem=%s load=%s qemu=%s adb=%s\n' "$(date +%T)" \
+      "$(free -m | awk 'NR==2{print $3"/"$2"MB used, "$7"MB avail"}')" "$(cut -d' ' -f1 /proc/loadavg)" \
+      "$(pgrep -f qemu-system >/dev/null && echo up || echo DOWN)" "$(adb devices | sed -n 2p | tr '\t' ' ')"
+    if ! pgrep -f qemu-system >/dev/null; then
+      { echo "--- emulator gone: kernel messages ---"; sudo dmesg 2>/dev/null | grep -iE 'oom|killed process|segfault|out of memory' | tail -8
+        echo "--- crash dumps ---"; ls -la /tmp/android-runner/ 2>/dev/null | head; } >> "results/$PERSONA/health.log" 2>&1
+      break
+    fi
+    sleep 3
+  done >> "results/$PERSONA/health.log" 2>&1
+) &
 # 1. Blocked hosts must not resolve to a real IP from inside the emulator
 for h in $BLOCK_HOSTS; do
   ip=$(adb shell ping -c 1 -W 2 "$h" 2>&1 | head -1 | grep -oE '\(([0-9]{1,3}\.){3}[0-9]{1,3}\)' | tr -d '()')
