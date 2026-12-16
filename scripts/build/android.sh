@@ -22,9 +22,9 @@ else build_args || exit 1; case "$FW" in
   flutter)
     . "$ROOT/scripts/build/flutter_sdk.sh"; flutter_sdk || fail
     q flutter pub get || fail
-    # Release (AOT): the debug JIT build saturated the 4-core emulator (guest load 10-27) until Android hung; no on-screen overflow stripes then
-    q flutter build apk --release --target-platform android-x64 ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
-    OUT=$(ls build/app/outputs/flutter-apk/*release*.apk 2>/dev/null | head -1) ;;
+    # Debug: Flutter draws overflow warnings on screen, where the agents see them (a release build did not cure the emulator hangs)
+    q flutter build apk --debug --target-platform android-x64 ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
+    OUT=$(ls build/app/outputs/flutter-apk/*debug*.apk 2>/dev/null | head -1) ;;
   expo)
     npm_install; q env CI=1 npx expo prebuild --platform android --no-install || fail
     (cd android && q ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}) || fail; OUT=$(apk android release) ;;
